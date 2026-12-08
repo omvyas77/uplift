@@ -4,6 +4,63 @@
 
 **[▶ Live dashboard](https://huggingface.co/spaces/omvyas77/uplift)** · [source](https://github.com/omvyas77/uplift)
 
+## In plain English
+
+You own a pizza shop and you hand out coupons. Who should get one?
+
+| | No coupon | With coupon | Send one? |
+|---|---|---|---|
+| **Maya** eats there every Friday | 🍕 comes in | 🍕 comes in | No. She was coming anyway, so you only lose the discount. |
+| **Sam** comes in when there's a deal | 🏠 stays home | 🍕 comes in | **Yes. The coupon is why he came.** |
+| **Leo** doesn't like pizza | 🏠 stays home | 🏠 stays home | No. It goes in the bin. |
+
+Maya and Sam both used a coupon, so a normal sales report counts both as a win.
+Only Sam is one. This project finds the Sams. The technical name for that is
+*uplift modeling*.
+
+The hard part is that nobody lives both columns of that table. Maya either got a
+coupon or she didn't, so you can't look up what she would have done otherwise.
+You need an experiment: send coupons to a random group, hold them back from
+another, and compare the two.
+
+Here the coupons are online ads, and "coming in" means visiting the advertiser's
+website. The data is about 14 million records from real ad tests that the ad
+company Criteo published. 85% of people were picked for the ads and 15% were
+held back at random. What came out of it:
+
+- **84 of every 100 visits** from the people picked would have happened with no
+  campaign. Those are the Mayas.
+- **Only 3.6% of the people picked were ever shown an ad.** Most of the coupons
+  never got handed out.
+- **The model targets 18% of people and keeps 88% of the extra visits** you'd get
+  by targeting everyone. Picking 18% at random keeps 19%.
+
+![Share of the extra visits each plan keeps: everyone 100%, the model's 18% of people 88%, a random 18% of people 19%](docs/images/model_vs_random.png)
+
+<details>
+<summary><b>Words used in the rest of this page</b></summary>
+
+| Term | What it means |
+|---|---|
+| Treated / control | Picked for the campaign / held back on purpose, so there is a fair group to compare with |
+| Exposed | Actually shown an ad. The coupon reached the person's hand |
+| Visit / conversion | Walking in the door / buying a pizza |
+| ATE | Extra visits the campaign caused per person picked. 0.008 means 8 extra visits per 1,000 people |
+| 95% CI | How much the number could move by luck alone. A narrow range means a surer answer |
+| Adjusted | Corrected for the two groups not being perfectly alike to begin with |
+| SRM | A check that the 85/15 split came out as planned |
+| Qini | How well a model puts the Sams at the front of the line. 0 is no better than picking names from a hat |
+| Propensity score | The chance that a person gets picked. In this experiment it is known: 85% |
+| IPW, AIPW | Ways to make an unfair comparison fair by giving some people more weight than others |
+| ITT / CACE | The effect across everyone picked / the effect on the few who were shown an ad |
+| ROAS | Revenue earned per dollar of ad spend |
+
+</details>
+
+Everything below is the technical version.
+
+## What this repo is about
+
 A causal platform built on the Criteo incrementality dataset — **13,979,592
 randomized records**, an 85/15 design. The models are the easy part. What this
 repo is actually about: **I had a randomized experiment, so I used it as an
@@ -23,10 +80,17 @@ randomization away — and then built the targeting system on what survived.**
 | Variance reduction (CUPAC) | **30.9%** (= ρ², ρ = 0.556) ≈ 1.45× sample |
 | Delivery rate | **3.6%** of targeted users were ever shown an ad |
 
-## What a marketing dashboard would have said, and what is true
+![The uplift dashboard](docs/images/dashboard.png)
+
+## What the campaign caused
 
 Of the **576,824 visits** in the treated arm, roughly **92,000 were actually
-caused by the campaign**. Six out of seven would have happened anyway.
+caused by the campaign**. The other 84% would have happened anyway.
+
+That 84% covers everyone who was targeted, and most of them never saw an ad. It
+is not the share of *ad-attributed* visits that were wasted. Among people who
+were shown an ad, roughly half or more of the visits were caused by it
+([findings §9](docs/findings.md#9-what-the-numbers-mean-commercially)).
 
 | | Unadjusted | Adjusted (defensible) |
 |---|---|---|
@@ -155,7 +219,7 @@ number, and it is a 25% haircut on the impact claim.
 ```bash
 uv sync --extra causal --extra dbt --extra serve --extra orchestrate --extra dev
 make download && make ingest      # SHA256-verified; ~90s to ingest
-make dbt-build                    # 6 models, 46 data tests
+make dbt-build                    # 8 models, 45 data tests
 make experiment                   # SRM, balance, ATE, CUPAC, power
 ```
 

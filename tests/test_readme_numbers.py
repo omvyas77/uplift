@@ -16,6 +16,7 @@ import re
 import pytest
 
 from uplift.config import REPO_ROOT, settings
+from uplift.dashboard.plain import share_of_extra_visits, share_of_visits_caused
 
 _RAW = (REPO_ROOT / "README.md").read_text()
 # The README uses typographic minus (U+2212) and en/em dashes for readability,
@@ -49,6 +50,13 @@ def test_headline_lift_matches_the_adjusted_estimate():
     # and the README must present the ADJUSTED one as the headline
     assert "The number to quote is" in README
 
+    # the plain-English section quotes the same results in everyday words
+    anyway = 100 * (1 - share_of_visits_caused(ev))
+    extra = share_of_extra_visits(_load("policy.json"))
+    assert f"{anyway:.0f} of every 100 visits" in README
+    assert f"keeps {100 * extra['model_targeting']:.0f}% of the extra visits" in README
+    assert f"at random keeps {100 * extra['random_same_budget']:.0f}%" in README
+
 
 def test_every_model_qini_in_the_table_is_current():
     res = _load("results.json")
@@ -81,7 +89,16 @@ def test_the_superseded_bias_table_is_not_quoted_in_the_readme():
     actively cost something, so this test keeps it from coming back.
     """
     unicode_minus = "\u2212"
-    for dead in ("-13.6%", f"{unicode_minus}13.6%", "matching recovers", "matching beats AIPW"):
+    for dead in (
+        "-13.6%",
+        f"{unicode_minus}13.6%",
+        "matching recovers",
+        "matching beats AIPW",
+        # counted visits that happen with no campaign at all
+        "97.5%",
+        # 92,214 / 576,824 is 16%, which is closer to five out of six
+        "ix out of seven",
+    ):
         assert dead not in README, f"the README is making the superseded claim {dead!r}"
 
 

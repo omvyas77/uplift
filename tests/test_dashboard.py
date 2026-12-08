@@ -30,8 +30,9 @@ def test_the_app_runs_without_exceptions(app):
     assert not app.exception, [str(e.value) for e in app.exception]
 
 
-def test_all_five_tabs_render(app):
-    assert len(app.tabs) == 5
+def test_all_six_tabs_render(app):
+    assert len(app.tabs) == 6
+    assert app.tabs[0].label == "Start here"
 
 
 def test_the_business_assumptions_are_sliders(app):

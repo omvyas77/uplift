@@ -258,9 +258,22 @@ Assumptions, stated because every figure below is a function of them:
 | ROAS | 2.88x | **2.45x** |
 | Cost per incremental visit | $0.97 | **$1.29** |
 
-The headline reframe: of the 576,824 visits a marketing dashboard would credit
-to this campaign, roughly **92,000 were actually caused by it**. Six out of seven
-would have happened without spending a cent.
+The headline: of the 576,824 visits by people the campaign targeted, roughly
+**92,000 were actually caused by it**. The other 84% would have happened without
+spending a cent.
+
+> **Corrected.** This paragraph used to say "visits a marketing dashboard would
+> credit to this campaign" and "six out of seven". Both were wrong. 92,214 /
+> 576,824 is 16.0%, so it is closer to five out of six. And an ad dashboard
+> credits visits by people who were *shown* an ad, which is 3.6% of the treated
+> arm.
+
+For that smaller group the picture is very different. About 428,000 people were
+exposed, and they visit at roughly 41.7% (the exposed-vs-control gap of 0.378
+from section 13, plus the 0.038 control rate), which is about 178,000 visits. If
+the whole effect runs through exposure, the campaign caused **52%** of those
+visits on the adjusted estimate and **69%** on the unadjusted one. This leans on
+the same exclusion restriction as CACE, so treat it as a rough range.
 
 **The operational finding is bigger than the modelling one.** Only 3.6% of
 targeted users were ever shown an ad — 11.9M "targeted", ~428,000 reached. The
@@ -910,7 +923,17 @@ Both can hold at once, and here both do.
 Reading it properly: moving from random to model targeting **at a fixed 18.1%
 budget** gains +0.00725, which is the ranking doing work. Treating everybody
 gains only a further +0.00123 while treating 5.5× as many users. So the model
-captures **97.5% of the blanket-treatment value at 18.1% of the volume**.
+captures **88% of the extra visits at 18.1% of the volume**. Random targeting at
+the same volume captures 19%.
+
+```
+model    (0.04715 − 0.03796) / (0.04838 − 0.03796) = 88%
+random   (0.03990 − 0.03796) / (0.04838 − 0.03796) = 19%
+```
+
+> **Corrected.** This used to read "97.5% of the blanket-treatment value", which
+> is 0.04715 / 0.04838. That ratio counts the visits that happen with no campaign
+> at all. By the same arithmetic, treating *nobody* captures 78%.
 
 The gain is therefore *both* effects, and they are separable: the ranking is
 what beats random at equal budget, and the budget reduction is what makes it

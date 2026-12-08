@@ -16,11 +16,20 @@ incrementality dataset — 13,979,592 randomized records, an 85/15 design.
 
 **Source code:** https://github.com/omvyas77/uplift
 
+## In plain English
+
+You own a pizza shop and hand out coupons. Maya eats there every Friday, so her
+coupon changes nothing. Sam only comes in because he got one. This project finds
+the Sams, using about 14 million records from real online ad tests. The **Start
+here** tab walks through it.
+
 ## What this shows
 
-Of the 576,824 visits in the treated arm, roughly **92,000 were actually caused**
-by the campaign. Six out of seven would have happened anyway.
+Of the 576,824 visits by people the campaign targeted, roughly **92,000 were
+actually caused** by it. The other 84% would have happened anyway. The model
+targets 18% of people and keeps 88% of the extra visits; a random 18% keeps 19%.
 
+- **Start here**: the whole project explained with a pizza shop, and a glossary
 - **Experiment** — SRM, covariate balance, ATE (adjusted and unadjusted), CUPAC
   variance reduction, design efficiency
 - **Uplift models** — six learners ranked by Qini **with bootstrap confidence
@@ -28,9 +37,9 @@ by the campaign. Six out of seven would have happened anyway.
   from the T-learner even at 2.8M held-out rows.
 - **Targeting policy** — doubly-robust off-policy evaluation against four
   baselines, with the business assumptions as sliders
-- **Causal validation** — the bias table: observational estimators scored against
-  randomized ground truth. The naive comparison is off by −705% and
-  **sign-flipped**.
+- **Causal validation** — what happens without a fair experiment. The naive
+  comparison comes out **sign-flipped**, and an A/A test shows which estimators
+  return zero when the true effect is zero.
 - **Method notes** — the honest limitations
 
 This dashboard reads pre-computed results from `evals/*.json`. It never trains

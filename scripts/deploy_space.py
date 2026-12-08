@@ -32,6 +32,8 @@ EVALS = [
     "results.json",
     "causal.json",
     "policy.json",
+    "aa_test.json",
+    "null_calibration.json",
 ]
 
 
@@ -44,7 +46,13 @@ def stage(dest: Path) -> Path:
     pkg = dest / "src" / "uplift"
     (pkg / "dashboard").mkdir(parents=True, exist_ok=True)
     src = REPO_ROOT / "src" / "uplift"
-    for rel in ("__init__.py", "config.py", "dashboard/__init__.py", "dashboard/app.py"):
+    for rel in (
+        "__init__.py",
+        "config.py",
+        "dashboard/__init__.py",
+        "dashboard/app.py",
+        "dashboard/plain.py",
+    ):
         shutil.copy(src / rel, pkg / rel)
 
     evals = dest / "evals"
